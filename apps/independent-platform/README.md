@@ -22,6 +22,8 @@ Create the first admin with `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment varia
 - Customer registration, scrypt password hashes, host-only HttpOnly session cookies, same-origin mutation checks, and admin role checks.
 - Separate persistent carts; local unpaid COD request submission with a snapshot of products and shipping rule (Rs 250, free when subtotal exceeds Rs 5,000).
 - Customer order list, admin product create/update API, admin recent order list, audit records.
+- Customer-only order tracking history and guarded admin status updates (confirmation, dispatch with tracking number, delivery or cancellation).
+- Atomic JSON product import by an existing admin; records remain drafts unless `--publish` is explicitly used and the source row marks them published.
 - Four responsive panels: shop filters, account, admin, and travel draft. Travel draft stays in the browser; no fare is invented.
 - Streaming assistant using a configured local Ollama endpoint; a labelled deterministic catalogue response if no model is available. No hosted API key.
 
@@ -29,7 +31,11 @@ Create the first admin with `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment varia
 
 Global prepaid checkout returns `503 payment_provider_unavailable` until a verified provider, webhook and order reconciliation are implemented. Local requests are unpaid and need staff confirmation. The AI assistant is informational; do not use it for checkout claims. Product media URLs must be rights-cleared before publication.
 
-The following blueprint areas remain unimplemented: supplier feed ingestion, videos, reviews and Q&A moderation, address book, returns, rewards ledger, seller dashboard, travel booking, WhatsApp notification provider, translations, social scheduling, Meta Catalog sync, and full admin reporting. They need data contracts, external accounts and operational validation. This preview must not replace the live store.
+The following blueprint areas remain unimplemented: supplier-specific CSV/XML adapters and sync, videos, reviews and Q&A moderation, address book, returns, rewards ledger, seller dashboard, travel booking, WhatsApp notification provider, translations, social scheduling, Meta Catalog sync, and full admin reporting. They need data contracts, external accounts and operational validation. This preview must not replace the live store.
+
+## Import owned products
+
+Provide a JSON array with `sku`, `slug`, `catalogue` (`local` or `global`), matching `currency` (`PKR` or `USD`), `title`, `category`, integer `price_minor`, nonnegative integer `stock_qty`, and optional `brand`, `description`, `image_url`, `video_url`, `published`. Use only product data and media you have rights to use. Set `IMPORT_ADMIN_EMAIL` and `IMPORT_ADMIN_PASSWORD` in the process environment for an existing admin. Then run `node import-products.mjs products.json` to import drafts. After reviewing the records and availability, run with `--publish` to publish only rows whose `published` field is `true`. Each batch is limited to 1,000 rows and rolls back if any row fails validation.
 
 ## Deployment
 

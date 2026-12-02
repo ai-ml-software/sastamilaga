@@ -90,6 +90,24 @@ export function openStore(path = 'data/platform.sqlite') {
       audit(actor.id, 'product.saved', 'product', id);
       return q('SELECT * FROM products WHERE id=?').get(id);
     },
+    importProducts(actor, rows, { publish = false } = {}) {
+      if (actor?.role !== 'admin') fail(403, 'forbidden', 'Admin role required.');
+      if (!Array.isArray(rows) || !rows.length || rows.length > 1000) fail(400, 'invalid_import', 'Import 1 to 1,000 product records.');
+      const seen = new Set();
+      return tx(() => {
+        const result = { created: 0, updated: 0, drafts: 0 };
+        for (const row of rows) {
+          if (!row || typeof row !== 'object' || !row.sku || seen.has(row.sku)) fail(400, 'invalid_import', 'Each row needs a unique SKU.');
+          seen.add(row.sku);
+          const existing = q('SELECT id FROM products WHERE sku=?').get(String(row.sku).trim());
+          const input = { ...row, published: publish && row.published === true };
+          this.saveProduct(actor, input, existing?.id || null);
+          result[existing ? 'updated' : 'created']++;
+          if (!input.published) result.drafts++;
+        }
+        return result;
+      });
+    },
     cart(userId, catalogue) {
       if (!['local','global'].includes(catalogue)) fail(400, 'invalid_catalogue', 'Choose local or global.');
       const items = cartRows(userId, catalogue);
@@ -123,13 +141,40 @@ export function openStore(path = 'data/platform.sqlite') {
           VALUES(?,?,'local','request_received','PKR',?,?,?,'cod','unpaid',?)`).run(code,userId,subtotal,shipping,subtotal+shipping,JSON.stringify(address)).lastInsertRowid;
         const insert = q('INSERT INTO order_items(order_id,product_id,sku,title,qty,price_minor) VALUES(?,?,?,?,?,?)');
         for (const p of items) insert.run(id,p.id,p.sku,p.title,p.qty,p.price_minor);
+        q("INSERT INTO order_events(order_id,status,note,actor_id) VALUES(?,'request_received','Unpaid COD request received',?)").run(id,userId);
         q("DELETE FROM cart_items WHERE user_id=? AND catalogue='local'").run(userId);
         audit(userId, 'order.requested', 'order', id);
         return { code, status: 'request_received', payment_status: 'unpaid', currency: 'PKR', subtotal_minor: subtotal, shipping_minor: shipping, total_minor: subtotal+shipping };
       });
     },
     orders(userId) { return q('SELECT code,catalogue,status,currency,subtotal_minor,shipping_minor,total_minor,payment_method,payment_status,created_at FROM orders WHERE user_id=? ORDER BY id DESC').all(userId); },
+    orderDetail(userId, code) {
+      const order = q('SELECT * FROM orders WHERE user_id=? AND code=?').get(userId, String(code));
+      if (!order) fail(404, 'not_found', 'Order not found.');
+      const items = q('SELECT sku,title,qty,price_minor FROM order_items WHERE order_id=? ORDER BY product_id').all(order.id);
+      const events = q('SELECT status,tracking_number,note,created_at FROM order_events WHERE order_id=? ORDER BY id').all(order.id);
+      return { ...order, address: JSON.parse(order.address_json), address_json: undefined, items, events };
+    },
     adminOrders(actor) { if (actor?.role !== 'admin') fail(403,'forbidden','Admin role required.'); return q('SELECT id,code,user_id,status,total_minor,created_at FROM orders ORDER BY id DESC LIMIT 100').all(); },
+    updateOrder(actor, code, input) {
+      if (actor?.role !== 'admin') fail(403, 'forbidden', 'Admin role required.');
+      const transitions = { request_received: ['confirmed','cancelled'], confirmed: ['dispatched','cancelled'], dispatched: ['delivered'] };
+      const status = String(input?.status || '');
+      const tracking = String(input?.tracking_number || '').trim();
+      const note = String(input?.note || '').trim();
+      if (tracking.length > 100 || note.length > 500 || (tracking && !/^[A-Za-z0-9 _./-]+$/.test(tracking)))
+        fail(400, 'invalid_update', 'Tracking number or note is invalid.');
+      return tx(() => {
+        const order = q('SELECT id,status,user_id FROM orders WHERE code=?').get(String(code));
+        if (!order) fail(404, 'not_found', 'Order not found.');
+        if (!transitions[order.status]?.includes(status)) fail(409, 'invalid_transition', 'This order status transition is not allowed.');
+        if (status === 'dispatched' && !tracking) fail(400, 'tracking_required', 'A tracking number is required before dispatch.');
+        q('UPDATE orders SET status=? WHERE id=?').run(status,order.id);
+        q('INSERT INTO order_events(order_id,status,tracking_number,note,actor_id) VALUES(?,?,?,?,?)').run(order.id,status,tracking,note,actor.id);
+        audit(actor.id, 'order.status_changed', 'order', order.id);
+        return this.orderDetail(order.user_id, code);
+      });
+    },
   };
 }
 

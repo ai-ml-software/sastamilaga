@@ -16,6 +16,7 @@
     <form id="authForm"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" minlength="12" autocomplete="current-password" required></label><div class="row"><button value="login" name="mode">Sign in</button><button value="register" name="mode" class="secondary">Register</button></div></form>
     <div id="accountActions" hidden><button id="showOrders" class="secondary">My orders</button><button id="signOut" class="secondary">Sign out</button></div>
     <div id="orderList" aria-live="polite"></div>
+    <pre id="orderDetail" aria-live="polite"></pre>
   </aside>
   <aside id="travel" class="panel" aria-label="Travel planner"><h2>Travel planner</h2><p class="hint">A private draft. No fare or availability is claimed.</p>
     <ol class="steps"><li>Where</li><li>When</li><li>Style</li><li>Itinerary</li><li>Contact</li></ol>
@@ -23,7 +24,8 @@
   </aside>
   <aside id="admin" class="panel" aria-label="Admin"><h2>Admin</h2><p class="hint">Visible to admin accounts only.</p><nav class="adminnav"><a href="#products">Catalogue</a><a href="#products">Inventory</a><a href="#orders">Orders</a><a href="#travel">Travel</a><a href="#status">Audit status</a></nav>
     <h3 id="products">Product editor</h3><form id="productForm"><label>SKU<input name="sku" required></label><label>Slug<input name="slug" required></label><label>Title<input name="title" required></label><label>Category<input name="category" required></label><label>Brand<input name="brand"></label><label>Catalogue<select name="catalogue"><option value="local">Local</option><option value="global">Global</option></select></label><label>Price in minor units<input name="price_minor" type="number" min="0" required></label><label>Recorded stock<input name="stock_qty" type="number" min="0" required></label><label><input name="published" type="checkbox"> Publish product</label><button>Save product</button></form>
-    <button id="adminOrders" class="secondary">View recent orders</button><pre id="adminOutput"></pre>
+    <h3 id="orders">Order fulfilment</h3><button id="adminOrders" class="secondary">View recent orders</button>
+    <form id="orderUpdateForm"><label>Order code<input name="code" required placeholder="SM-..."></label><label>New status<select name="status"><option value="confirmed">Confirmed</option><option value="dispatched">Dispatched</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select></label><label>Tracking number for dispatch<input name="tracking_number" maxlength="100"></label><label>Fulfilment note<input name="note" maxlength="500"></label><button>Update order</button></form><pre id="adminOutput"></pre>
   </aside>
   <main id="main"><div class="intro"><div><p class="eyebrow">No WordPress dependency</p><h1>Discover products with clear checkout rules</h1><p>Local orders are unpaid COD requests. Global prices are in USD; prepaid checkout opens only after a verified payment provider is connected.</p></div><button id="cartButton" class="secondary">Cart <span id="cartCount">0</span></button></div>
     <p id="notice" role="status" aria-live="polite"></p><div id="catalogueSummary" class="summary"></div><section id="catalogueItems" class="grid" aria-label="Products"></section>

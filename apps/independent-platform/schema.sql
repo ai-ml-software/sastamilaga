@@ -41,6 +41,13 @@ CREATE TABLE IF NOT EXISTS order_items (
   sku TEXT NOT NULL, title TEXT NOT NULL, qty INTEGER NOT NULL, price_minor INTEGER NOT NULL,
   PRIMARY KEY(order_id,product_id)
 );
+CREATE TABLE IF NOT EXISTS order_events (
+  id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id),
+  status TEXT NOT NULL, tracking_number TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '', actor_id INTEGER REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS order_events_history ON order_events(order_id,id);
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY, actor_id INTEGER REFERENCES users(id), action TEXT NOT NULL,
   entity TEXT NOT NULL, entity_id TEXT NOT NULL, at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP

@@ -110,7 +110,9 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/api/checkout/local' && req.method === 'POST') return send(res, 201, { order: store.submitLocalCod(requireUser(user).id, (await bodyOf(req)).address) });
     if (url.pathname === '/api/checkout/global' && req.method === 'POST') return send(res, 503, { error: 'payment_provider_unavailable', message: 'Global prepaid checkout requires a verified payment provider.' });
     if (url.pathname === '/api/orders' && req.method === 'GET') return send(res, 200, { items: store.orders(requireUser(user).id) });
+    if (url.pathname.startsWith('/api/orders/') && req.method === 'GET') return send(res, 200, { order: store.orderDetail(requireUser(user).id, decodeURIComponent(url.pathname.slice('/api/orders/'.length))) });
     if (url.pathname === '/api/admin/orders' && req.method === 'GET') return send(res, 200, { items: store.adminOrders(requireAdmin(user)) });
+    if (url.pathname.startsWith('/api/admin/orders/') && req.method === 'PATCH') return send(res, 200, { order: store.updateOrder(requireAdmin(user), decodeURIComponent(url.pathname.slice('/api/admin/orders/'.length)), await bodyOf(req)) });
     if (url.pathname === '/api/admin/products' && req.method === 'POST') return send(res, 201, { product: store.saveProduct(requireAdmin(user), await bodyOf(req)) });
     if (url.pathname.startsWith('/api/admin/products/') && req.method === 'PUT') return send(res, 200, { product: store.saveProduct(requireAdmin(user), await bodyOf(req), validId(url.pathname.split('/').pop())) });
     if (url.pathname === '/api/travel/estimate' && req.method === 'POST') {
