@@ -97,10 +97,11 @@ export function openStore(path = 'data/platform.sqlite') {
       return tx(() => {
         const result = { created: 0, updated: 0, drafts: 0 };
         for (const row of rows) {
-          if (!row || typeof row !== 'object' || !row.sku || seen.has(row.sku)) fail(400, 'invalid_import', 'Each row needs a unique SKU.');
-          seen.add(row.sku);
-          const existing = q('SELECT id FROM products WHERE sku=?').get(String(row.sku).trim());
-          const input = { ...row, published: publish && row.published === true };
+          const sku = String(row?.sku || '').trim();
+          if (!row || typeof row !== 'object' || !sku || seen.has(sku)) fail(400, 'invalid_import', 'Each row needs a unique SKU.');
+          seen.add(sku);
+          const existing = q('SELECT id,published FROM products WHERE sku=?').get(sku);
+          const input = { ...row, sku, published: (publish && row.published === true) || existing?.published === 1 };
           this.saveProduct(actor, input, existing?.id || null);
           result[existing ? 'updated' : 'created']++;
           if (!input.published) result.drafts++;

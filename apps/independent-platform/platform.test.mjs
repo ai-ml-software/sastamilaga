@@ -70,6 +70,7 @@ test('supplier JSON import is atomic and keeps records in draft by default', () 
     assert.equal(store.productList({ catalogue: 'global' }).length, 0);
     assert.throws(() => store.importProducts(admin, [{ ...row, sku: 'S-2', slug: 'second-item' }, { ...row, sku: 'S-3', slug: 'bad-item', price_minor: -1 }]), { code: 'invalid_product' });
     assert.deepEqual(store.importProducts(admin, [row], { publish: true }), { created: 0, updated: 1, drafts: 0 });
+    assert.deepEqual(store.importProducts(admin, [row]), { created: 0, updated: 1, drafts: 0 });
     assert.equal(store.productList({ catalogue: 'global' }).length, 1);
   } finally { store.close(); }
 });

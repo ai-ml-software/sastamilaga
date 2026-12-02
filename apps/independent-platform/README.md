@@ -7,7 +7,7 @@ This is an **isolated preview**, with no WordPress runtime or plugin dependency.
 Node 24 or newer is required. No packages or API keys are needed.
 
 ```powershell
-cd sasta-clone/platform
+cd apps/independent-platform
 npm test
 node server.mjs
 ```
@@ -35,7 +35,7 @@ The following blueprint areas remain unimplemented: supplier-specific CSV/XML ad
 
 ## Import owned products
 
-Provide a JSON array with `sku`, `slug`, `catalogue` (`local` or `global`), matching `currency` (`PKR` or `USD`), `title`, `category`, integer `price_minor`, nonnegative integer `stock_qty`, and optional `brand`, `description`, `image_url`, `video_url`, `published`. Use only product data and media you have rights to use. Set `IMPORT_ADMIN_EMAIL` and `IMPORT_ADMIN_PASSWORD` in the process environment for an existing admin. Then run `node import-products.mjs products.json` to import drafts. After reviewing the records and availability, run with `--publish` to publish only rows whose `published` field is `true`. Each batch is limited to 1,000 rows and rolls back if any row fails validation.
+Provide a JSON array with `sku`, `slug`, `catalogue` (`local` or `global`), matching `currency` (`PKR` or `USD`), `title`, `category`, integer `price_minor`, nonnegative integer `stock_qty`, and optional `brand`, `description`, `image_url`, `video_url`, `published`. Use only product data and media you have rights to use. Set `IMPORT_ADMIN_EMAIL` and `IMPORT_ADMIN_PASSWORD` in the process environment for an existing admin. Then run `node import-products.mjs products.json` to import new records as drafts. After reviewing the records and availability, run with `--publish` to publish rows whose `published` field is `true`. Reimporting preserves publication of existing records. Each batch is limited to 1,000 rows and rolls back if any row fails validation.
 
 ## Deployment
 
