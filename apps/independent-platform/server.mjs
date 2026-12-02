@@ -46,8 +46,9 @@ async function streamAssistant(req, res) {
   const { message } = await bodyOf(req);
   const prompt = String(message || '').trim().slice(0, 500);
   if (!prompt) throw new StoreError(400, 'message_required', 'Message required.');
-  const match = store.productList({ catalogue: 'local', search: prompt.split(/\s+/).filter((x) => x.length > 3)[0] || '', limit: 3 });
-  const context = match.length ? match.map((p) => `${p.title}: SKU ${p.sku}; PKR ${(p.price_minor / 100).toFixed(2)}; recorded stock ${p.stock_qty}`).join('\n') : 'No matching published catalogue entries.';
+  const keyword = prompt.split(/\s+/).find((x) => x.length > 3) || '';
+  const match = ['local', 'global'].flatMap((catalogue) => store.productList({ catalogue, search: keyword, limit: 3 }));
+  const context = match.length ? match.map((p) => `${p.title}: SKU ${p.sku}; ${p.currency} ${(p.price_minor / 100).toFixed(2)}; recorded stock ${p.stock_qty}`).join('\n') : 'No matching published catalogue entries.';
   res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
   const ollama = process.env.OLLAMA_URL;
   if (ollama) {
