@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sasta Milaga Independent Platform</title><link rel="stylesheet" href="/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="/">Sasta <span>Milaga</span><small>Independent platform preview</small></a>
+<nav aria-label="Primary"><button data-panel="shop">Shop filters</button><button data-panel="account">Account</button><button data-panel="travel">Travel planner</button><button id="adminButton" data-panel="admin" hidden>Admin</button></nav></header>
+<div class="layout">
+  <aside id="shop" class="panel open" aria-label="Shop filters"><h2>Shop filters</h2>
+    <label>Catalogue<select id="catalogue"><option value="local">Local · PKR · COD request</option><option value="global">Global · USD · prepaid</option></select></label>
+    <label>Search<input id="search" type="search" placeholder="Product, brand or category"></label>
+    <label>Category<input id="category" placeholder="All categories"></label>
+    <label>Sort<select id="sort"><option value="new">Newest</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select></label>
+    <button id="applyFilters" class="secondary">Apply filters</button><p class="hint">Filters persist in the URL for sharing.</p>
+  </aside>
+  <aside id="account" class="panel" aria-label="Customer account"><h2>Customer account</h2><p id="identity">Sign in to view your cart and orders.</p>
+    <form id="authForm"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" minlength="12" autocomplete="current-password" required></label><div class="row"><button value="login" name="mode">Sign in</button><button value="register" name="mode" class="secondary">Register</button></div></form>
+    <div id="accountActions" hidden><button id="showOrders" class="secondary">My orders</button><button id="signOut" class="secondary">Sign out</button></div>
+    <div id="orderList" aria-live="polite"></div>
+  </aside>
+  <aside id="travel" class="panel" aria-label="Travel planner"><h2>Travel planner</h2><p class="hint">A private draft. No fare or availability is claimed.</p>
+    <ol class="steps"><li>Where</li><li>When</li><li>Style</li><li>Itinerary</li><li>Contact</li></ol>
+    <form id="travelForm"><label>Destination<input name="destination" required></label><label>Departure date<input name="date" type="date" required></label><label>Travel style<select name="style"><option>Relaxed</option><option>Family</option><option>Culture</option><option>Adventure</option></select></label><button>Save draft itinerary</button></form><p id="travelDraft" aria-live="polite"></p>
+  </aside>
+  <aside id="admin" class="panel" aria-label="Admin"><h2>Admin</h2><p class="hint">Visible to admin accounts only.</p><nav class="adminnav"><a href="#products">Catalogue</a><a href="#products">Inventory</a><a href="#orders">Orders</a><a href="#travel">Travel</a><a href="#status">Audit status</a></nav>
+    <h3 id="products">Product editor</h3><form id="productForm"><label>SKU<input name="sku" required></label><label>Slug<input name="slug" required></label><label>Title<input name="title" required></label><label>Category<input name="category" required></label><label>Brand<input name="brand"></label><label>Catalogue<select name="catalogue"><option value="local">Local</option><option value="global">Global</option></select></label><label>Price in minor units<input name="price_minor" type="number" min="0" required></label><label>Recorded stock<input name="stock_qty" type="number" min="0" required></label><label><input name="published" type="checkbox"> Publish product</label><button>Save product</button></form>
+    <button id="adminOrders" class="secondary">View recent orders</button><pre id="adminOutput"></pre>
+  </aside>
+  <main id="main"><div class="intro"><div><p class="eyebrow">No WordPress dependency</p><h1>Discover products with clear checkout rules</h1><p>Local orders are unpaid COD requests. Global prices are in USD; prepaid checkout opens only after a verified payment provider is connected.</p></div><button id="cartButton" class="secondary">Cart <span id="cartCount">0</span></button></div>
+    <p id="notice" role="status" aria-live="polite"></p><div id="catalogueSummary" class="summary"></div><section id="catalogueItems" class="grid" aria-label="Products"></section>
+    <section id="cartSection" class="cart" hidden><div class="row"><h2>Your cart</h2><button id="closeCart" class="secondary">Close</button></div><div id="cartItems"></div><p id="cartTotal"></p><form id="checkoutForm"><h3>Pakistan COD request</h3><p>Submitting creates an unpaid request. Staff must confirm availability and dispatch.</p><label>Name<input name="name" required></label><label>Phone<input name="phone" required></label><label>Address<input name="line1" required></label><button>Submit COD request</button></form></section>
+    <section class="assistant"><h2>Ask the catalogue</h2><p>Uses a local Ollama model when configured. The fallback cites only published catalogue records.</p><form id="askForm"><input name="message" maxlength="500" placeholder="Ask about a listed product" aria-label="Question" required><button>Ask</button></form><pre id="answer" aria-live="polite"></pre></section>
+  </main>
+</div><script src="/app.js" type="module"></script></body></html>

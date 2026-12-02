@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8790:8790"
+    environment:
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-http://127.0.0.1:8790}"
+      OLLAMA_URL: "${OLLAMA_URL:-}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen2.5:7b-instruct-q4_K_M}"
+    volumes:
+      - platform_data:/data
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [local-ai]
+    volumes:
+      - ollama_data:/root/.ollama
+volumes:
+  platform_data:
+  ollama_data:
